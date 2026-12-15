@@ -1,0 +1,34 @@
+{
+  "id": "multi-vision",
+  "title": "Составное зрение",
+  "description": "Позволяет токену одновременно использовать несколько типов зрения с собственными углом обзора, дистанцией, режимом отображения и способом восприятия. Например: обычное зрение 270° и слепое зрение 360°.",
+  "version": "1.0.0",
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14.365"
+  },
+  "authors": [
+    {
+      "name": "Multi-Vision"
+    }
+  ],
+  "esmodules": [
+    "scripts/main.mjs"
+  ],
+  "styles": [
+    "styles/multi-vision.css"
+  ],
+  "languages": [
+    {
+      "lang": "ru",
+      "name": "Русский",
+      "path": "lang/ru.json"
+    },
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "library": false
+}

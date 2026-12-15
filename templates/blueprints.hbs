@@ -1,0 +1,217 @@
+<div class="cb-app {{#unless isGM}}cb-readonly{{/unless}}">
+  <header class="cb-toolbar">
+    <label class="cb-token-picker">
+      <span>Токен</span>
+      <select data-role="actor" {{#unless hasActors}}disabled{{/unless}}>
+        {{#if hasActors}}
+          {{#each actorGroups as |group|}}
+            <optgroup label="{{group.label}}">
+              {{#each group.actors as |actor|}}
+                <option value="{{actor.uuid}}" {{#if actor.selected}}selected{{/if}}>{{actor.name}}</option>
+              {{/each}}
+            </optgroup>
+          {{/each}}
+        {{else}}
+          <option value="">Нет доступных токенов</option>
+        {{/if}}
+      </select>
+    </label>
+
+    <button type="button" class="cb-btn cb-icon-btn" data-action="refresh" data-tooltip="Обновить список">
+      <i class="fa-solid fa-rotate"></i>
+    </button>
+
+    <span class="cb-spacer"></span>
+
+    {{#if isGM}}
+      <button type="button" class="cb-btn cb-primary" data-action="create">
+        <i class="fa-solid fa-plus"></i> Новый чертёж
+      </button>
+    {{/if}}
+  </header>
+
+  <div class="cb-main">
+    <aside class="cb-list">
+      {{#each blueprints as |entry|}}
+        <button type="button" class="cb-list-item {{#if entry.selected}}active{{/if}}"
+                data-action="select" data-id="{{entry.id}}">
+          <img src="{{entry.img}}" alt="">
+          <span class="cb-list-body">
+            <span class="cb-list-name">{{entry.name}}</span>
+            <span class="cb-list-meta">DC {{entry.dc}} · {{entry.skillLabel}}</span>
+          </span>
+        </button>
+      {{else}}
+        <p class="cb-list-empty">
+          {{#if isGM}}
+            Чертежей пока нет. Нажмите «Новый чертёж».
+          {{else}}
+            Чертежей пока нет. Попросите ГМ создать чертёж.
+          {{/if}}
+        </p>
+      {{/each}}
+    </aside>
+
+    <section class="cb-editor">
+      {{#if blueprint}}
+        <div class="cb-scroll">
+          <div class="cb-drop cb-hero" data-drop="result">
+            <div class="cb-hero-image">
+              {{#if blueprint.result}}
+                <img src="{{blueprint.result.img}}" alt="">
+              {{else}}
+                <i class="fa-solid fa-box-open"></i>
+              {{/if}}
+            </div>
+
+            <div class="cb-hero-info">
+              <input class="cb-title-input" type="text" data-field="name" value="{{blueprint.name}}"
+                     placeholder="Название чертежа" {{#unless isGM}}disabled{{/unless}}>
+
+              {{#if blueprint.result}}
+                <div class="cb-hero-result">
+                  <span>{{blueprint.result.name}}</span>
+                  <label class="cb-inline-qty" data-tooltip="Количество итоговых предметов">
+                    <span>×</span>
+                    <input type="number" data-field="resultQuantity" value="{{blueprint.result.quantity}}"
+                           min="1" step="1" {{#unless isGM}}disabled{{/unless}}>
+                  </label>
+                </div>
+              {{else}}
+                <span class="cb-hint">Перетащите сюда итоговый предмет</span>
+              {{/if}}
+            </div>
+
+            {{#if blueprint.result}}
+              {{#if isGM}}
+                <button type="button" class="cb-icon-btn cb-hero-clear" data-action="clearResult"
+                        data-tooltip="Убрать итоговый предмет">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              {{/if}}
+            {{/if}}
+          </div>
+
+          <div class="cb-stats">
+            <label class="cb-field">
+              <span>Класс сложности (DC)</span>
+              <input type="number" data-field="dc" value="{{blueprint.dc}}" min="0" step="1"
+                     {{#unless isGM}}disabled{{/unless}}>
+              <small class="cb-field-hint">Сумма броска (кубик + модификаторы), которую нужно набрать</small>
+            </label>
+
+            <label class="cb-field">
+              <span>Навык для проверки</span>
+              <select data-field="skill" {{#unless isGM}}disabled{{/unless}}>
+                <option value="">—</option>
+                {{selectOptions skills selected=blueprint.skill valueAttr="key" labelAttr="label"}}
+              </select>
+            </label>
+          </div>
+
+          <div class="cb-block">
+            <header class="cb-block-header">
+              <h3><i class="fa-solid fa-screwdriver-wrench"></i> Инструменты</h3>
+              <span class="cb-hint">Должны быть у токена, чтобы начать крафт</span>
+            </header>
+
+            <div class="cb-drop cb-slots" data-drop="tools">
+              {{#each blueprint.tools as |tool|}}
+                <div class="cb-slot">
+                  <img src="{{tool.img}}" alt="">
+                  <span>{{tool.name}}</span>
+                  {{#if ../isGM}}
+                    <button type="button" class="cb-slot-remove" data-action="removeTool"
+                            data-uuid="{{tool.uuid}}" data-tooltip="Убрать инструмент">
+                      <i class="fa-solid fa-xmark"></i>
+                    </button>
+                  {{/if}}
+                </div>
+              {{/each}}
+
+              {{#if isGM}}
+                <div class="cb-drop-slot">
+                  <i class="fa-solid fa-plus"></i>
+                  <span>Перетащите инструмент</span>
+                </div>
+              {{/if}}
+            </div>
+          </div>
+
+          <div class="cb-block">
+            <header class="cb-block-header">
+              <h3><i class="fa-solid fa-boxes-stacked"></i> Материалы</h3>
+              <span class="cb-hint">Списываются и при успехе, и при провале</span>
+            </header>
+
+            <div class="cb-drop cb-materials" data-drop="materials">
+              {{#each blueprint.materials as |material|}}
+                <div class="cb-material">
+                  <img src="{{material.img}}" alt="">
+                  <span class="cb-material-name">{{material.name}}</span>
+                  <label class="cb-inline-qty">
+                    <span>×</span>
+                    <input type="number" data-material-index="{{@index}}" value="{{material.quantity}}"
+                           min="1" step="1" {{#unless ../isGM}}disabled{{/unless}}>
+                  </label>
+                  {{#if ../isGM}}
+                    <button type="button" class="cb-icon-btn" data-action="removeMaterial"
+                            data-index="{{@index}}" data-tooltip="Убрать материал">
+                      <i class="fa-solid fa-xmark"></i>
+                    </button>
+                  {{/if}}
+                </div>
+              {{/each}}
+
+              {{#if isGM}}
+                <div class="cb-drop-slot cb-drop-slot-wide">
+                  <i class="fa-solid fa-plus"></i>
+                  <span>Перетащите предметы</span>
+                </div>
+              {{/if}}
+            </div>
+          </div>
+
+          <label class="cb-field cb-field-block">
+            <span>Описание</span>
+            <textarea data-field="description" rows="4" placeholder="Необязательное описание чертежа"
+                      {{#unless isGM}}disabled{{/unless}}>{{blueprint.description}}</textarea>
+          </label>
+        </div>
+
+        <footer class="cb-footer">
+          <button type="button" class="cb-btn cb-primary cb-craft" data-action="craft"
+                  {{#unless hasActors}}disabled{{/unless}}>
+            <i class="fa-solid fa-hammer"></i> Создать предмет
+          </button>
+
+          <div class="cb-footer-right">
+            {{#if isGM}}
+              <button type="button" class="cb-btn cb-recipe" data-action="recipe"
+                      data-tooltip="Создать предмет-рецепт в каталоге мира, его копию у выбранного токена и макрос мгновенного крафта">
+                <i class="fa-solid fa-scroll"></i> Создать рецепт
+              </button>
+              <button type="button" class="cb-btn" data-action="duplicate">
+                <i class="fa-solid fa-copy"></i> Дублировать
+              </button>
+              <button type="button" class="cb-btn cb-danger" data-action="delete">
+                <i class="fa-solid fa-trash"></i> Удалить
+              </button>
+            {{/if}}
+          </div>
+        </footer>
+      {{else}}
+        <div class="cb-editor-empty">
+          <i class="fa-solid fa-hammer"></i>
+          <p>
+            {{#if isGM}}
+              Создайте чертёж или выберите его в списке.
+            {{else}}
+              Чертёж не выбран.
+            {{/if}}
+          </p>
+        </div>
+      {{/if}}
+    </section>
+  </div>
+</div>
