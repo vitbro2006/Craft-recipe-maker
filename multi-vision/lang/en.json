@@ -1,0 +1,53 @@
+{
+  "MULTIVISION": {
+    "Title": "Additional Vision Types",
+    "Intro": "The primary sight and detection modes above keep working as usual. Each additional type creates its own field of view with its own angle, range, display mode and detection sense. Fields of view are combined: the token sees everything that at least one enabled type can see.",
+    "Empty": "No additional vision types configured. Click \"Add\" to combine, for example, normal vision 270° and blindsight 360°.",
+    "Add": "Add",
+    "AddPreset": "New vision type",
+    "Remove": "Remove vision type",
+    "Duplicate": "Duplicate vision type",
+    "Enabled": "Enabled",
+    "Label": "Name",
+    "LabelPlaceholder": "Name (optional)",
+    "DetectionMode": "Detection sense",
+    "VisionMode": "Display mode",
+    "Range": "Range",
+    "RangeShort": "Range",
+    "Angle": "Angle",
+    "AngleShort": "Angle (°)",
+    "RangeInfiniteHint": "Leave range empty for unlimited range (∞).",
+    "EffectiveAngle360": "This sense always has a 360° field of view, so the angle is ignored.",
+    "Style": "Appearance",
+    "Color": "Color",
+    "ColorPlaceholder": "No color",
+    "Attenuation": "Attenuation",
+    "Brightness": "Brightness",
+    "Saturation": "Saturation",
+    "Contrast": "Contrast",
+    "ConstraintAngle": "angle-constrained",
+    "ConstraintAngleFree": "360° field of view",
+    "ConstraintWalls": "blocked by walls",
+    "ConstraintWallsIgnored": "ignores walls",
+    "Senses": {
+      "BasicSight": "Normal sight",
+      "Blindsight": "Blindsight"
+    },
+    "Presets": {
+      "Blindsight": "Blindsight (360°)",
+      "Normal270": "Normal vision (270°)",
+      "Darkvision": "Darkvision (60 ft)",
+      "Tremorsense": "Tremorsense (360°)",
+      "SenseAll": "All-around sense (360°)",
+      "Custom": "Custom type (configure manually)"
+    },
+    "Warnings": {
+      "UnsupportedDetectionMode": "Multi-Vision: detection sense \"{id}\" was not found. Using \"{fallback}\".",
+      "UnsupportedVisionMode": "Multi-Vision: vision mode \"{id}\" was not found. Using \"basic\"."
+    },
+    "Errors": {
+      "NoDocument": "Multi-Vision: no token or actor document was provided.",
+      "LayersNotArray": "Multi-Vision: the layer list must be an array."
+    }
+  }
+}
